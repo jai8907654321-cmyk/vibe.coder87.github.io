@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>You Control This Website</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #03020a;
+    --navy: #060818;
+    --neon-blue: #00d4ff;
+    --neon-purple: #9b4dff;
+    --neon-pink: #ff2d9b;
+    --glow-blue: rgba(0,212,255,0.15);
+    --glow-purple: rgba(155,77,255,0.15);
+    --text: #e8eaf6;
+    --muted: #6b7280;
+    --card-bg: rgba(255,255,255,0.03);
+    --border: rgba(255,255,255,0.07);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* CUSTOM CURSOR */
+  .cursor {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: var(--neon-blue);
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 9999;
+    transform: translate(-50%,-50%);
+    transition: transform 0.1s, width 0.2s, height 0.2s, background 0.2s;
+    box-shadow: 0 0 12px var(--neon-blue), 0 0 24px var(--neon-blue);
+  }
+  .cursor-ring {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    border: 1px solid rgba(0,212,255,0.4);
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 9998;
+    transform: translate(-50%,-50%);
+    transition: transform 0.15s ease-out, width 0.25s, height 0.25s;
+  }
+  body:has(a:hover) .cursor, body:has(button:hover) .cursor { width: 20px; height: 20px; background: var(--neon-purple); }
+
+  /* NOISE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 0; opacity: 0.4;
+  }
+
+  /* GRID BACKGROUND */
+  .grid-bg {
+    position: fixed; inset: 0; z-index: 0;
+    background-image:
+      linear-gradient(rgba(0,212,255,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+    mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 80%);
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; width: 100%; z-index: 100;
+    padding: 20px 40px;
+    display: flex; align-items: center; justify-content: space-between;
+    background: linear-gradient(to bottom, rgba(3,2,10,0.9), transparent);
+    backdrop-filter: blur(2px);
+  }
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem; font-weight: 700;
+    letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--neon-blue);
+    text-shadow: 0 0 20px var(--neon-blue);
+  }
+  .nav-logo span { color: var(--neon-purple); }
+  .nav-cta {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--bg); background: var(--neon-blue);
+    border: none; padding: 10px 22px;
+    cursor: none; text-decoration: none;
+    clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+    transition: all 0.3s;
+    box-shadow: 0 0 20px rgba(0,212,255,0.4);
+    font-weight: 500;
+  }
+  .nav-cta:hover { background: var(--neon-purple); box-shadow: 0 0 30px rgba(155,77,255,0.6); }
+
+  /* SECTIONS GENERAL */
+  section { position: relative; z-index: 1; }
+
+  /* HERO */
+  #hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center; padding: 120px 24px 80px;
+    overflow: hidden;
+  }
+  .hero-orb {
+    position: absolute;
+    border-radius: 50%; filter: blur(80px); pointer-events: none;
+  }
+  .orb-1 { width: 500px; height: 500px; background: radial-gradient(circle, rgba(0,212,255,0.12), transparent); top: 10%; left: 50%; transform: translateX(-50%); animation: pulse 6s ease-in-out infinite; }
+  .orb-2 { width: 350px; height: 350px; background: radial-gradient(circle, rgba(155,77,255,0.1), transparent); bottom: 20%; right: 10%; animation: pulse 8s ease-in-out infinite 2s; }
+  .orb-3 { width: 250px; height: 250px; background: radial-gradient(circle, rgba(255,45,155,0.07), transparent); top: 30%; left: 5%; animation: pulse 7s ease-in-out infinite 4s; }
+
+  @keyframes pulse { 0%,100% { transform: scale(1) translateX(-50%); opacity: 0.7; } 50% { transform: scale(1.15) translateX(-50%); opacity: 1; } }
+  .orb-2, .orb-3 { animation: pulseSimple 8s ease-in-out infinite; }
+  @keyframes pulseSimple { 0%,100% { transform: scale(1); opacity: 0.7; } 50% { transform: scale(1.15); opacity: 1; } }
+
+  .hero-tag {
+    font-size: 0.7rem; letter-spacing: 0.3em; text-transform: uppercase;
+    color: var(--neon-blue); opacity: 0.9;
+    border: 1px solid rgba(0,212,255,0.3);
+    padding: 6px 18px; margin-bottom: 36px;
+    display: inline-block;
+    background: rgba(0,212,255,0.05);
+    animation: fadeUp 0.8s ease both;
+  }
+  .hero-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(3rem, 9vw, 8rem);
+    font-weight: 800; line-height: 0.95;
+    letter-spacing: -0.02em;
+    animation: fadeUp 0.8s ease 0.1s both;
+  }
+  .hero-title .line-1 { display: block; color: var(--text); }
+  .hero-title .line-2 {
+    display: block;
+    background: linear-gradient(90deg, var(--neon-blue), var(--neon-purple), var(--neon-pink));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: drop-shadow(0 0 30px rgba(0,212,255,0.5));
+  }
+  .hero-sub {
+    font-size: clamp(0.9rem, 2vw, 1.1rem);
+    color: var(--muted); margin: 32px auto 48px;
+    max-width: 500px; line-height: 1.7; letter-spacing: 0.02em;
+    animation: fadeUp 0.8s ease 0.2s both;
+  }
+  .hero-sub span { color: var(--neon-blue); }
+  .hero-btns { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; animation: fadeUp 0.8s ease 0.3s both; }
+  .btn-primary {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.85rem; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--bg); background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+    border: none; padding: 16px 40px;
+    cursor: none; text-decoration: none;
+    clip-path: polygon(12px 0%, 100% 0%, calc(100% - 12px) 100%, 0% 100%);
+    transition: all 0.3s; font-weight: 500;
+    box-shadow: 0 0 40px rgba(0,212,255,0.35), inset 0 0 20px rgba(255,255,255,0.1);
+    position: relative; overflow: hidden;
+  }
+  .btn-primary::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, var(--neon-purple), var(--neon-pink));
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .btn-primary:hover::after { opacity: 1; }
+  .btn-primary:hover { box-shadow: 0 0 60px rgba(155,77,255,0.5); transform: translateY(-2px); }
+  .btn-primary span { position: relative; z-index: 1; }
+  .btn-ghost {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.85rem; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--neon-blue); background: transparent;
+    border: 1px solid rgba(0,212,255,0.3); padding: 16px 40px;
+    cursor: none; text-decoration: none;
+    clip-path: polygon(12px 0%, 100% 0%, calc(100% - 12px) 100%, 0% 100%);
+    transition: all 0.3s;
+  }
+  .btn-ghost:hover { background: rgba(0,212,255,0.08); border-color: var(--neon-blue); box-shadow: 0 0 30px rgba(0,212,255,0.2); }
+
+  .hero-scroll {
+    position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    opacity: 0.4; animation: fadeUp 1s ease 1s both;
+  }
+  .scroll-text { font-size: 0.65rem; letter-spacing: 0.25em; text-transform: uppercase; }
+  .scroll-line { width: 1px; height: 40px; background: linear-gradient(to bottom, var(--neon-blue), transparent); animation: scrollPulse 2s ease-in-out infinite; }
+  @keyframes scrollPulse { 0%,100% { opacity: 0.3; transform: scaleY(1); } 50% { opacity: 1; transform: scaleY(1.3); } }
+
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* SECTION LABELS */
+  .section-label {
+    font-size: 0.65rem; letter-spacing: 0.3em; text-transform: uppercase;
+    color: var(--neon-purple); opacity: 0.8;
+    margin-bottom: 16px; display: flex; align-items: center; gap: 12px;
+  }
+  .section-label::before { content: ''; width: 24px; height: 1px; background: var(--neon-purple); }
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 800; line-height: 1.1; letter-spacing: -0.02em;
+    margin-bottom: 20px;
+  }
+  .section-sub { color: var(--muted); font-size: 0.9rem; line-height: 1.7; max-width: 480px; }
+
+  /* HOW IT WORKS */
+  #how {
+    padding: 120px 24px;
+    max-width: 1200px; margin: 0 auto;
+  }
+  .how-header { margin-bottom: 80px; }
+  .steps-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 2px;
+  }
+  .step {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    padding: 48px 40px;
+    position: relative; overflow: hidden;
+    transition: all 0.4s;
+  }
+  .step::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, var(--glow-blue), transparent);
+    opacity: 0; transition: opacity 0.4s;
+  }
+  .step:nth-child(2)::before { background: linear-gradient(135deg, var(--glow-purple), transparent); }
+  .step:nth-child(3)::before { background: linear-gradient(135deg, rgba(255,45,155,0.1), transparent); }
+  .step:hover::before { opacity: 1; }
+  .step:hover { border-color: rgba(0,212,255,0.2); transform: translateY(-4px); }
+  .step:nth-child(2):hover { border-color: rgba(155,77,255,0.2); }
+  .step:nth-child(3):hover { border-color: rgba(255,45,155,0.2); }
+
+  .step-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 5rem; font-weight: 800;
+    line-height: 1; letter-spacing: -0.05em;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(0,212,255,0.2);
+    position: absolute; top: 24px; right: 32px;
+  }
+  .step:nth-child(2) .step-num { -webkit-text-stroke-color: rgba(155,77,255,0.2); }
+  .step:nth-child(3) .step-num { -webkit-text-stroke-color: rgba(255,45,155,0.2); }
+
+  .step-icon {
+    width: 48px; height: 48px; margin-bottom: 28px;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(0,212,255,0.08); border: 1px solid rgba(0,212,255,0.2);
+  }
+  .step:nth-child(2) .step-icon { background: rgba(155,77,255,0.08); border-color: rgba(155,77,255,0.2); }
+  .step:nth-child(3) .step-icon { background: rgba(255,45,155,0.08); border-color: rgba(255,45,155,0.2); }
+  .step-icon svg { width: 22px; height: 22px; }
+  .step h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.3rem; font-weight: 700; margin-bottom: 12px;
+  }
+  .step p { font-size: 0.85rem; color: var(--muted); line-height: 1.7; }
+  .step-tag {
+    display: inline-block; margin-top: 24px;
+    font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--neon-blue); padding: 4px 10px;
+    border: 1px solid rgba(0,212,255,0.3);
+    background: rgba(0,212,255,0.05);
+  }
+  .step:nth-child(2) .step-tag { color: var(--neon-purple); border-color: rgba(155,77,255,0.3); background: rgba(155,77,255,0.05); }
+  .step:nth-child(3) .step-tag { color: var(--neon-pink); border-color: rgba(255,45,155,0.3); background: rgba(255,45,155,0.05); }
+
+  /* DIVIDER */
+  .divider {
+    max-width: 1200px; margin: 0 auto;
+    height: 1px; background: linear-gradient(90deg, transparent, var(--border), transparent);
+  }
+
+  /* IDEAS BOARD */
+  #ideas { padding: 120px 24px; max-width: 1200px; margin: 0 auto; }
+  .ideas-header {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    margin-bottom: 48px; flex-wrap: wrap; gap: 24px;
+  }
+  .live-badge {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 0.7rem; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--neon-blue); padding: 8px 16px;
+    border: 1px solid rgba(0,212,255,0.3);
+    background: rgba(0,212,255,0.05);
+  }
+  .live-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--neon-blue);
+    animation: blink 1.5s ease-in-out infinite;
+    box-shadow: 0 0 8px var(--neon-blue);
+  }
+  @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0.2; } }
+
+  .ideas-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+  .idea-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    padding: 28px;
+    position: relative; overflow: hidden;
+    transition: all 0.3s;
+    cursor: none;
+  }
+  .idea-card::after {
+    content: ''; position: absolute;
+    top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, var(--neon-blue), var(--neon-purple));
+    transform: scaleX(0); transform-origin: left;
+    transition: transform 0.4s;
+  }
+  .idea-card:hover::after { transform: scaleX(1); }
+  .idea-card:hover { border-color: rgba(0,212,255,0.15); transform: translateY(-3px); box-shadow: 0 20px 60px rgba(0,0,0,0.4); }
+  .idea-card.featured { border-color: rgba(0,212,255,0.2); }
+  .idea-card.featured::after { transform: scaleX(1); }
+
+  .idea-votes {
+    position: absolute; top: 24px; right: 24px;
+    display: flex; flex-direction: column; align-items: center;
+    gap: 4px;
+  }
+  .vote-btn {
+    background: rgba(0,212,255,0.08); border: 1px solid rgba(0,212,255,0.2);
+    color: var(--neon-blue); width: 32px; height: 28px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.8rem; cursor: none; transition: all 0.2s;
+  }
+  .vote-btn:hover { background: rgba(0,212,255,0.2); }
+  .vote-count { font-family: 'Syne', sans-serif; font-size: 1.2rem; font-weight: 800; color: var(--neon-blue); }
+
+  .idea-tag-category {
+    font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--neon-purple); padding: 3px 8px;
+    border: 1px solid rgba(155,77,255,0.3);
+    background: rgba(155,77,255,0.05);
+    display: inline-block; margin-bottom: 14px;
+  }
+  .idea-card h4 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem; font-weight: 700; margin-bottom: 8px;
+    padding-right: 48px; line-height: 1.3;
+  }
+  .idea-card p { font-size: 0.8rem; color: var(--muted); line-height: 1.6; }
+  .idea-meta { display: flex; align-items: center; gap: 12px; margin-top: 16px; }
+  .idea-author {
+    font-size: 0.65rem; letter-spacing: 0.1em; color: var(--muted);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .author-dot { width: 16px; height: 16px; border-radius: 50%; background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple)); }
+
+  /* BUILD STATUS */
+  #build { padding: 120px 24px; }
+  .build-inner {
+    max-width: 1200px; margin: 0 auto;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center;
+  }
+  .build-visual {
+    position: relative; padding: 40px;
+    background: var(--card-bg); border: 1px solid var(--border);
+  }
+  .build-visual::before {
+    content: 'LIVE'; position: absolute; top: -1px; right: 32px;
+    font-size: 0.6rem; letter-spacing: 0.2em;
+    background: var(--neon-blue); color: var(--bg);
+    padding: 3px 10px;
+  }
+  .build-title-sm {
+    font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 8px;
+  }
+  .build-feature-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.4rem; font-weight: 800; margin-bottom: 32px;
+    color: var(--text);
+  }
+  .build-feature-name span { color: var(--neon-blue); }
+  .progress-container { margin-bottom: 12px; }
+  .progress-label {
+    display: flex; justify-content: space-between;
+    font-size: 0.7rem; letter-spacing: 0.1em; margin-bottom: 8px;
+    color: var(--muted);
+  }
+  .progress-label span:last-child { color: var(--neon-blue); }
+  .progress-track {
+    height: 4px; background: rgba(255,255,255,0.06);
+    position: relative; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--neon-blue), var(--neon-purple));
+    position: relative;
+    box-shadow: 0 0 10px var(--neon-blue);
+    transition: width 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .progress-fill::after {
+    content: ''; position: absolute; right: 0; top: 50%;
+    transform: translateY(-50%);
+    width: 8px; height: 8px; border-radius: 50%;
+    background: white;
+    box-shadow: 0 0 10px var(--neon-blue);
+    animation: pulse2 1.5s ease-in-out infinite;
+  }
+  @keyframes pulse2 { 0%,100% { box-shadow: 0 0 6px var(--neon-blue); } 50% { box-shadow: 0 0 20px var(--neon-blue); } }
+
+  .milestones { margin-top: 32px; display: flex; flex-direction: column; gap: 12px; }
+  .milestone {
+    display: flex; align-items: center; gap: 14px;
+    font-size: 0.78rem; color: var(--muted);
+  }
+  .milestone.done { color: var(--text); }
+  .ms-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.15); flex-shrink: 0;
+  }
+  .milestone.done .ms-dot { background: var(--neon-blue); border-color: var(--neon-blue); box-shadow: 0 0 8px var(--neon-blue); }
+  .milestone.active .ms-dot { border-color: var(--neon-purple); animation: blink 1.5s ease-in-out infinite; }
+
+  /* FORM SECTION */
+  #form-section { padding: 120px 24px; text-align: center; }
+  .form-inner { max-width: 700px; margin: 0 auto; }
+  .form-box {
+    background: var(--card-bg); border: 1px solid var(--border);
+    padding: 56px 48px; margin-top: 56px; position: relative;
+  }
+  .form-box::before {
+    content: ''; position: absolute; inset: -1px;
+    background: linear-gradient(135deg, rgba(0,212,255,0.2), rgba(155,77,255,0.2), transparent, transparent);
+    z-index: -1;
+  }
+  .form-box p { color: var(--muted); font-size: 0.88rem; line-height: 1.7; margin-bottom: 36px; }
+  .form-items { display: flex; flex-direction: column; gap: 12px; margin-bottom: 36px; text-align: left; }
+  .form-item {
+    display: flex; align-items: flex-start; gap: 12px;
+    font-size: 0.82rem; color: var(--muted); line-height: 1.5;
+  }
+  .fi-icon { color: var(--neon-blue); flex-shrink: 0; margin-top: 1px; }
+
+  /* COMMUNITY */
+  #community {
+    padding: 120px 24px;
+    text-align: center; position: relative; overflow: hidden;
+  }
+  .community-inner { max-width: 900px; margin: 0 auto; position: relative; z-index: 1; }
+  .big-quote {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2rem, 6vw, 5rem);
+    font-weight: 800; line-height: 1.1; letter-spacing: -0.02em;
+    margin: 48px 0;
+  }
+  .big-quote .accent { color: var(--neon-blue); }
+  .big-quote .accent2 { color: var(--neon-purple); }
+  .community-stats {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 2px; margin: 64px 0;
+  }
+  .stat {
+    padding: 40px 24px; background: var(--card-bg);
+    border: 1px solid var(--border);
+    transition: all 0.3s;
+  }
+  .stat:hover { border-color: rgba(0,212,255,0.2); }
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 2.5rem; font-weight: 800;
+    background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text; display: block; margin-bottom: 8px;
+  }
+  .stat-label { font-size: 0.75rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); }
+
+  .community-glow {
+    position: absolute; bottom: -100px; left: 50%; transform: translateX(-50%);
+    width: 600px; height: 300px;
+    background: radial-gradient(ellipse, rgba(155,77,255,0.1), transparent);
+    pointer-events: none;
+  }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 40px 24px; text-align: center;
+    position: relative; z-index: 1;
+  }
+  .footer-logo {
+    font-family: 'Syne', sans-serif; font-weight: 800;
+    font-size: 1rem; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--neon-blue); margin-bottom: 16px;
+    text-shadow: 0 0 20px rgba(0,212,255,0.4);
+  }
+  footer p { font-size: 0.75rem; color: var(--muted); letter-spacing: 0.05em; }
+
+  /* STICKY CTA */
+  .sticky-cta {
+    position: fixed; bottom: 32px; right: 32px; z-index: 200;
+    animation: fadeUp 1s ease 2s both;
+  }
+  .sticky-cta a {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--bg);
+    background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+    padding: 14px 28px; text-decoration: none;
+    clip-path: polygon(10px 0%, 100% 0%, calc(100% - 10px) 100%, 0% 100%);
+    display: flex; align-items: center; gap: 8px;
+    box-shadow: 0 0 40px rgba(0,212,255,0.3), 0 8px 32px rgba(0,0,0,0.4);
+    transition: all 0.3s; font-weight: 500;
+    cursor: none;
+  }
+  .sticky-cta a:hover { box-shadow: 0 0 60px rgba(155,77,255,0.5), 0 8px 40px rgba(0,0,0,0.6); transform: translateY(-2px); }
+  .sticky-cta .pulse-dot {
+    width: 6px; height: 6px; border-radius: 50%; background: var(--bg);
+    animation: blink 1.5s ease-in-out infinite;
+  }
+
+  /* SCROLL REVEAL */
+  .reveal { opacity: 0; transform: translateY(40px); transition: opacity 0.7s ease, transform 0.7s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    nav { padding: 16px 20px; }
+    .nav-cta { padding: 8px 16px; font-size: 0.7rem; }
+    .build-inner { grid-template-columns: 1fr; gap: 40px; }
+    .community-stats { grid-template-columns: 1fr; }
+    .form-box { padding: 36px 24px; }
+    .sticky-cta { bottom: 20px; right: 20px; }
+    .sticky-cta a { padding: 12px 20px; }
+    body { cursor: auto; }
+    .cursor, .cursor-ring { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursor-ring"></div>
+<div class="grid-bg"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">we<span>build</span></div>
+  <a href="https://docs.google.com/forms/d/e/1FAIpQLSewWVqX8kCdiMDh0vDlu_-pg_3IjM6U04o0AxD4M7Jafxawcg/viewform?usp=dialog" target="_blank" class="nav-cta">Submit Idea</a>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-orb orb-1"></div>
+  <div class="hero-orb orb-2"></div>
+  <div class="hero-orb orb-3"></div>
+
+  <div class="hero-tag">Community · Open · Live</div>
+  <h1 class="hero-title">
+    <span class="line-1">You Control</span>
+    <span class="line-2">This Website</span>
+  </h1>
+  <p class="hero-sub">Submit ideas. <span>Shape features.</span> Build together.<br>This is the internet as it should be — owned by everyone.</p>
+  <div class="hero-btns">
+    <a href="https://docs.google.com/forms/d/e/1FAIpQLSewWVqX8kCdiMDh0vDlu_-pg_3IjM6U04o0AxD4M7Jafxawcg/viewform?usp=dialog" target="_blank" class="btn-primary"><span>→ Submit Your Idea</span></a>
+    <a href="#ideas" class="btn-ghost">See Live Ideas</a>
+  </div>
+
+  <div class="hero-scroll">
+    <span class="scroll-text">Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how">
+  <div class="how-header reveal">
+    <div class="section-label">Process</div>
+    <h2 class="section-title">How It Works</h2>
+    <p class="section-sub">Three steps. Zero gatekeeping. Your idea could be live in days.</p>
+  </div>
+
+  <div class="steps-grid">
+    <div class="step reveal reveal-delay-1">
+      <div class="step-num">01</div>
+      <div class="step-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="color:#00d4ff">
+          <path d="M12 20h9M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/>
+        </svg>
+      </div>
+      <h3>Submit Your Idea</h3>
+      <p>Got a feature request? A wild concept? A small improvement? Drop it in. No idea is too big or too small.</p>
+      <span class="step-tag">60 seconds</span>
+    </div>
+
+    <div class="step reveal reveal-delay-2">
+      <div class="step-num">02</div>
+      <div class="step-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="color:#9b4dff">
+          <path d="M17 20.5H7a4 4 0 01-4-4v-7a4 4 0 014-4h10a4 4 0 014 4v7a4 4 0 01-4 4z"/><path d="M8 12h.01M12 12h.01M16 12h.01"/>
+        </svg>
+      </div>
+      <h3>Community Reacts</h3>
+      <p>Everyone votes. The best ideas rise to the top organically. No algorithm. No ads. Just collective intelligence.</p>
+      <span class="step-tag">Pure democracy</span>
+    </div>
+
+    <div class="step reveal reveal-delay-3">
+      <div class="step-num">03</div>
+      <div class="step-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="color:#ff2d9b">
+          <polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>
+        </svg>
+      </div>
+      <h3>Top Ideas Get Built</h3>
+      <p>The most-voted features get developed and shipped. Watch your idea become real. No bureaucracy. Just build.</p>
+      <span class="step-tag">Shipped weekly</span>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- IDEAS BOARD -->
+<section id="ideas">
+  <div class="ideas-header reveal">
+    <div>
+      <div class="section-label">Feature Board</div>
+      <h2 class="section-title">Top Ideas This Week</h2>
+    </div>
+    <div class="live-badge">
+      <div class="live-dot"></div>
+      Live Updates
+    </div>
+  </div>
+
+  <div class="ideas-grid">
+    <div class="idea-card featured reveal reveal-delay-1">
+      <div class="idea-votes">
+        <div class="vote-btn">▲</div>
+        <div class="vote-count">247</div>
+      </div>
+      <span class="idea-tag-category">Design</span>
+      <h4>Dark mode toggle with animated transition</h4>
+      <p>A smooth, system-wide dark/light toggle that remembers your preference.</p>
+      <div class="idea-meta">
+        <div class="idea-author">
+          <div class="author-dot"></div>
+          submitted by @alex_k
+        </div>
+      </div>
+    </div>
+
+    <div class="idea-card reveal reveal-delay-2">
+      <div class="idea-votes">
+        <div class="vote-btn">▲</div>
+        <div class="vote-count">189</div>
+      </div>
+      <span class="idea-tag-category">Community</span>
+      <h4>Live idea reaction feed — see votes happen in real time</h4>
+      <p>Watch the leaderboard shift as the community votes.</p>
+      <div class="idea-meta">
+        <div class="idea-author">
+          <div class="author-dot" style="background:linear-gradient(135deg,#9b4dff,#ff2d9b)"></div>
+          submitted by @m_chen
+        </div>
+      </div>
+    </div>
+
+    <div class="idea-card reveal reveal-delay-3">
+      <div class="idea-votes">
+        <div class="vote-btn">▲</div>
+        <div class="vote-count">156</div>
+      </div>
+      <span class="idea-tag-category">Feature</span>
+      <h4>User profiles — claim your submissions & track impact</h4>
+      <p>Show off the features you got built. Build your legacy.</p>
+      <div class="idea-meta">
+        <div class="idea-author">
+          <div class="author-dot" style="background:linear-gradient(135deg,#ff2d9b,#ff9b00)"></div>
+          submitted by @priya_r
+        </div>
+      </div>
+    </div>
+
+    <div class="idea-card reveal reveal-delay-1">
+      <div class="idea-votes">
+        <div class="vote-btn">▲</div>
+        <div class="vote-count">98</div>
+      </div>
+      <span class="idea-tag-category">Dev</span>
+      <h4>Open source the entire codebase on GitHub</h4>
+      <p>Full transparency. Let contributors fork, PR, and collab.</p>
+      <div class="idea-meta">
+        <div class="idea-author">
+          <div class="author-dot" style="background:linear-gradient(135deg,#00d4ff,#00ff9b)"></div>
+          submitted by @dev_ozzy
+        </div>
+      </div>
+    </div>
+
+    <div class="idea-card reveal reveal-delay-2">
+      <div class="idea-votes">
+        <div class="vote-btn">▲</div>
+        <div class="vote-count">74</div>
+      </div>
+      <span class="idea-tag-category">UX</span>
+      <h4>Idea categories — filter board by design, dev, or community</h4>
+      <p>Clean filters to navigate the growing idea library.</p>
+      <div class="idea-meta">
+        <div class="idea-author">
+          <div class="author-dot" style="background:linear-gradient(135deg,#9b4dff,#00d4ff)"></div>
+          submitted by @sasha_m
+        </div>
+      </div>
+    </div>
+
+    <div class="idea-card reveal reveal-delay-3" style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:180px;text-align:center;background:transparent;border-style:dashed;">
+      <div style="font-size:2rem;margin-bottom:16px;opacity:0.4">+</div>
+      <p style="font-size:0.8rem;color:var(--muted);">Your idea could be here</p>
+      <a href="https://docs.google.com/forms/d/e/1FAIpQLSewWVqX8kCdiMDh0vDlu_-pg_3IjM6U04o0AxD4M7Jafxawcg/viewform?usp=dialog" target="_blank" style="margin-top:16px;font-size:0.7rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--neon-blue);text-decoration:none;border-bottom:1px solid rgba(0,212,255,0.3);">Submit yours →</a>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- BUILD STATUS -->
+<section id="build">
+  <div class="build-inner">
+    <div class="reveal">
+      <div class="section-label">Build Log</div>
+      <h2 class="section-title">Currently Building</h2>
+      <p class="section-sub">The top-voted feature is being built right now. Every week, the leaderboard resets and we start fresh.</p>
+      <br>
+      <a href="https://docs.google.com/forms/d/e/1FAIpQLSewWVqX8kCdiMDh0vDlu_-pg_3IjM6U04o0AxD4M7Jafxawcg/viewform?usp=dialog" target="_blank" class="btn-primary" style="display:inline-block;margin-top:16px"><span>Vote on next feature</span></a>
+    </div>
+
+    <div class="build-visual reveal reveal-delay-1">
+      <div class="build-title-sm">Sprint 001 · Community Feature</div>
+      <div class="build-feature-name">Live <span>Idea Feed</span></div>
+
+      <div class="progress-container">
+        <div class="progress-label">
+          <span>Overall Progress</span>
+          <span id="pct">0%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+        </div>
+      </div>
+
+      <div class="milestones">
+        <div class="milestone done">
+          <div class="ms-dot"></div>
+          <span>Concept & Design Spec</span>
+        </div>
+        <div class="milestone done">
+          <div class="ms-dot"></div>
+          <span>Backend API scaffolded</span>
+        </div>
+        <div class="milestone active">
+          <div class="ms-dot"></div>
+          <span>Frontend integration — in progress</span>
+        </div>
+        <div class="milestone">
+          <div class="ms-dot"></div>
+          <span>Community QA & testing</span>
+        </div>
+        <div class="milestone">
+          <div class="ms-dot"></div>
+          <span>Ship it 🚀</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- FORM SECTION -->
+<section id="form-section">
+  <div class="form-inner">
+    <div class="reveal">
+      <div class="section-label" style="justify-content:center">Your Turn</div>
+      <h2 class="section-title">Submit Your Idea</h2>
+      <p class="section-sub" style="margin:0 auto">Takes less than a minute. Your idea shapes what gets built next.</p>
+    </div>
+
+    <div class="form-box reveal">
+      <p>Every idea gets seen. The community decides what matters. No accounts required — just your vision and a few words to describe it.</p>
+      <div class="form-items">
+        <div class="form-item"><span class="fi-icon">→</span><span>Describe your feature idea clearly</span></div>
+        <div class="form-item"><span class="fi-icon">→</span><span>Pick a category (Design / Dev / Community / Other)</span></div>
+        <div class="form-item"><span class="fi-icon">→</span><span>Optionally add your name or stay anonymous</span></div>
+        <div class="form-item"><span class="fi-icon">→</span><span>Hit submit. That's it.</span></div>
+      </div>
+      <a href="https://docs.google.com/forms/d/e/1FAIpQLSewWVqX8kCdiMDh0vDlu_-pg_3IjM6U04o0AxD4M7Jafxawcg/viewform?usp=dialog" target="_blank" class="btn-primary" style="display:inline-block;width:100%;text-align:center"><span>Open Idea Form →</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- COMMUNITY -->
+<section id="community">
+  <div class="community-glow"></div>
+  <div class="community-inner">
+    <div class="reveal">
+      <div class="section-label" style="justify-content:center">Manifesto</div>
+    </div>
+
+    <div class="big-quote reveal">
+      "This is not a website.<br>It's a <span class="accent">collaboration</span>."
+    </div>
+
+    <p class="section-sub reveal" style="margin:0 auto 64px;text-align:center;max-width:560px">
+      The best products are built with their users, not for them. Here, there's no difference between builder and user — everyone shapes what this becomes.
+    </p>
+
+    <div class="community-stats reveal">
+      <div class="stat">
+        <span class="stat-num">∞</span>
+        <div class="stat-label">Ideas Welcome</div>
+      </div>
+      <div class="stat">
+        <span class="stat-num">100%</span>
+        <div class="stat-label">Community Driven</div>
+      </div>
+      <div class="stat">
+        <span class="stat-num">0</span>
+        <div class="stat-label">Gatekeepers</div>
+      </div>
+    </div>
+
+    <div class="reveal">
+      <a href="https://docs.google.com/forms/d/e/1FAIpQLSewWVqX8kCdiMDh0vDlu_-pg_3IjM6U04o0AxD4M7Jafxawcg/viewform?usp=dialog" target="_blank" class="btn-primary" style="display:inline-block">
+        <span>Join the Build →</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">WeBuild</div>
+  <p>Built by the community, for the community.</p>
+</footer>
+
+<!-- STICKY CTA -->
+<div class="sticky-cta">
+  <a href="https://docs.google.com/forms/d/e/1FAIpQLSewWVqX8kCdiMDh0vDlu_-pg_3IjM6U04o0AxD4M7Jafxawcg/viewform?usp=dialog" target="_blank">
+    <div class="pulse-dot"></div>
+    Submit Idea
+  </a>
+</div>
+
+<script>
+  // Cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursor-ring');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; cursor.style.left = mx+'px'; cursor.style.top = my+'px'; });
+  function animRing() {
+    rx += (mx - rx) * 0.12;
+    ry += (my - ry) * 0.12;
+    ring.style.left = rx+'px'; ring.style.top = ry+'px';
+    requestAnimationFrame(animRing);
+  }
+  animRing();
+
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); } });
+  }, { threshold: 0.12 });
+  reveals.forEach(el => obs.observe(el));
+
+  // Progress bar animation
+  const fill = document.getElementById('progress-fill');
+  const pct = document.getElementById('pct');
+  const target = 62;
+  const progObs = new IntersectionObserver(entries => {
+    if (entries[0].isIntersecting) {
+      let current = 0;
+      const interval = setInterval(() => {
+        current += 1;
+        fill.style.width = current + '%';
+        pct.textContent = current + '%';
+        if (current >= target) clearInterval(interval);
+      }, 18);
+      progObs.disconnect();
+    }
+  }, { threshold: 0.3 });
+  const buildSection = document.getElementById('build');
+  if (buildSection) progObs.observe(buildSection);
+
+  // Vote buttons
+  document.querySelectorAll('.vote-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      const countEl = this.nextElementSibling;
+      const v = parseInt(countEl.textContent);
+      countEl.textContent = v + 1;
+      countEl.style.color = '#ff2d9b';
+      countEl.style.textShadow = '0 0 15px rgba(255,45,155,0.8)';
+      setTimeout(() => { countEl.style.color = ''; countEl.style.textShadow = ''; }, 600);
+      this.style.background = 'rgba(0,212,255,0.3)';
+      setTimeout(() => this.style.background = '', 400);
+    });
+  });
+</script>
+</body>
+</html>
